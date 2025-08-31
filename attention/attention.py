@@ -27,9 +27,9 @@ class SelfAttention_v1(nn.Module):
     context_vector = att_weights @ values
     return context_vector
   
-torch.manual_seed(123)
-sa_v1 = SelfAttention_v1(3, 2)
-print(sa_v1(inputs))
+# torch.manual_seed(123)
+# sa_v1 = SelfAttention_v1(3, 2)
+# print(sa_v1(inputs))
 
 class SelfAttention_v2(nn.Module):
   def __init__(self, d_in, d_out, qkv_bias=False):
@@ -47,12 +47,12 @@ class SelfAttention_v2(nn.Module):
     context_vector = att_weights @ values
     return context_vector
   
-torch.manual_seed(789)
-sa_v2 = SelfAttention_v2(3, 2)
-print(sa_v2(inputs))
+# torch.manual_seed(789)
+# sa_v2 = SelfAttention_v2(3, 2)
+# print(sa_v2(inputs))
 
-batch = torch.stack((inputs, inputs), dim=0)
-print(batch.size)
+# batch = torch.stack((inputs, inputs), dim=0)
+# print(batch.size)
 
 class CausalAttention(nn.Module):
   def __init__(self, d_in, d_out, context_length, dropout, qkv_bias=False):
@@ -82,11 +82,11 @@ class CausalAttention(nn.Module):
     context_vec = attn_weights @ values
     return context_vec
 
-torch.manual_seed(123)
-context_length = batch.shape[1]
-ca = CausalAttention(3, 2, context_length, 0.0)
-context_vecs = ca(batch)
-print("context_vecs.shape:", context_vecs.shape)
+# torch.manual_seed(123)
+# context_length = batch.shape[1]
+# ca = CausalAttention(3, 2, context_length, 0.0)
+# context_vecs = ca(batch)
+# print("context_vecs.shape:", context_vecs.shape)
 
 class MultiHeadAttentionWrapper(nn.Module):
   def __init__(self, d_in, d_out, context_length, dropout, num_heads, qkv_bias=False):
@@ -99,13 +99,13 @@ class MultiHeadAttentionWrapper(nn.Module):
   def forward(self, x):
     return torch.cat([head(x) for head in self.heads], dim=-1)
   
-torch.manual_seed(123)
-context_length = batch.shape[1] 
-d_in, d_out = 3, 2
-mha = MultiHeadAttentionWrapper(d_in, d_out, context_length, 0.0, num_heads=2)
-context_vecs = mha(batch)
-print(context_vecs)
-print("context_vecs.shape:", context_vecs.shape)
+# torch.manual_seed(123)
+# context_length = batch.shape[1] 
+# d_in, d_out = 3, 2
+# mha = MultiHeadAttentionWrapper(d_in, d_out, context_length, 0.0, num_heads=2)
+# context_vecs = mha(batch)
+# print(context_vecs)
+# print("context_vecs.shape:", context_vecs.shape)
 
 class MultiHeadAttention(nn.Module):
   def __init__(self, d_in, d_out, context_length, dropout, num_heads, qkv_bias=False):
@@ -149,21 +149,21 @@ class MultiHeadAttention(nn.Module):
     attn_weights = self.dropout(attn_weights)
 
     context_vec = (attn_weights @ values).transpose(1, 2)
-    context_vec = context_vec.view(b, num_tokens, self.d_out)
+    context_vec = context_vec.contiguous().view(b, num_tokens, self.d_out)
     context_vec = self.out_proj(context_vec)
     return context_vec
 
-torch.manual_seed(123)  
-mha = MultiHeadAttention(
-    d_in=3,
-    d_out=2,
-    context_length=batch.shape[1],
-    dropout=0.0,
-    num_heads=2
-)
-context_vecs = mha(batch)
-print(context_vecs)
-print("context_vecs.shape:", context_vecs.shape)
+# torch.manual_seed(123)  
+# mha = MultiHeadAttention(
+#     d_in=3,
+#     d_out=2,
+#     context_length=batch.shape[1],
+#     dropout=0.0,
+#     num_heads=2
+# )
+# context_vecs = mha(batch)
+# print(context_vecs)
+# print("context_vecs.shape:", context_vecs.shape)
 
 # # create both instances
 # torch.manual_seed(789)
